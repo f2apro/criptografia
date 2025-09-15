@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interface de Criptografia Numérica</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px; }
+        button { background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; }
+        button:hover { background: #0056b3; }
+        #output { background: #f8f9fa; padding: 15px; border: 1px solid #dee2e6; border-radius: 4px; margin-top: 10px; white-space: pre-wrap; }
+        h1 { text-align: center; }
+    </style>
+</head>
+<body>
+    <h1>🔒 Interface de Criptografia Numérica</h1>
+    <p>Insira sua chave ou seed phrase abaixo para criptografar ou descriptografar.</p>
+    
+    <label for="inputText">Texto a criptografar/descriptografar:</label>
+    <textarea id="inputText" rows="4" placeholder="Ex: minha seed phrase aqui..."></textarea>
+    
+    <button onclick="encrypt()">Criptografar</button>
+    <button onclick="decrypt()">Descriptografar</button>
+    
+    <div id="output"></div>
+
+    <script>
+        // Mapeia letras para números ímpares (A=1, B=3, ..., Z=51)
+        function charToNumber(char) {
+            if (char.match(/[a-zA-Z]/)) {
+                const code = char.toLowerCase().charCodeAt(0) - 'a'.charCodeAt(0);
+                return 2 * code + 1; // A=1, B=3, C=5, ..., Z=51
+            }
+            return null; // Não alfabéticos
+        }
+
+        // Converte número ímpar de volta para letra
+        function numberToChar(num) {
+            if (num >= 1 && num <= 51 && num % 2 === 1) {
+                const code = (num - 1) / 2; // Inverte: (num-1)/2 dá o índice (0 a 25)
+                return String.fromCharCode(code + 'a'.charCodeAt(0));
+            }
+            return null;
+        }
+
+        function encrypt() {
+            const text = document.getElementById('inputText').value;
+            if (!text) {
+                alert('Preencha o texto!');
+                return;
+            }
+
+            const factor = 8; // Fator fixo de multiplicação
+            const shift = 137; // Deslocamento fixo
+            let encrypted = [];
+
+            for (let char of text) {
+                const num = charToNumber(char);
+                if (num !== null) {
+                    // Criptografa: (número * fator + deslocamento)
+                    const transformed = num * factor + shift;
+                    encrypted.push(transformed);
+                } else {
+                    encrypted.push(char); // Mantém não alfabéticos
+                }
+            }
+
+            document.getElementById('output').innerText = 'Criptografado: ' + encrypted.join(' ');
+        }
+
+        function decrypt() {
+            const text = document.getElementById('inputText').value;
+            if (!text) {
+                alert('Preencha o texto!');
+                return;
+            }
+
+            const factor = 8; // Mesmo fator usado na criptografia
+            const shift = 137; // Mesmo deslocamento fixo
+            const parts = text.trim().split(' ');
+            let decrypted = '';
+
+            for (let part of parts) {
+                if (!isNaN(part) && part !== '') { // Verifica se é um número
+                    const num = parseInt(part);
+                    // Descriptografa: (número - deslocamento) / fator
+                    const originalNum = (num - shift) / factor;
+                    const char = numberToChar(originalNum);
+                    if (char) {
+                        decrypted += char;
+                    } else {
+                        decrypted += '?'; // Caractere inválido
+                    }
+                } else {
+                    decrypted += part; // Mantém não alfabéticos
+                }
+            }
+
+            document.getElementById('output').innerText = 'Descriptografado: ' + decrypted;
+        }
+    </script>
+</body>
+</html>
